@@ -1,18 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
-  Building2,
   Calendar,
   Check,
   CheckCircle2,
   Copy,
-  Download,
-  ExternalLink,
   FileText,
-  Image as ImageIcon,
   Loader2,
-  Mail,
-  Phone,
   Search,
   ShieldCheck,
   X,
@@ -91,15 +85,6 @@ function detectFileKind(file?: OfferFile): 'pdf' | 'image' | 'other' {
   return 'other';
 }
 
-function formatFileSize(bytes?: number): string | null {
-  if (typeof bytes !== 'number' || Number.isNaN(bytes) || bytes <= 0) {
-    return null;
-  }
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-}
-
 function formatIssueDate(isoDate?: string): string {
   if (!isoDate) return '—';
   const parsed = new Date(isoDate);
@@ -155,7 +140,7 @@ export function OfferLetterVerification({
 
     if (!normalizedRef) {
       setOffer(null);
-      setError('Please enter an Offer Letter Reference Number (e.g., OFF-2026-CZY9LD).');
+      setError('Please enter your Offer Letter Reference Number.');
       return;
     }
 
@@ -231,7 +216,6 @@ export function OfferLetterVerification({
   };
 
   const fileKind = detectFileKind(offer?.file);
-  const formattedSize = formatFileSize(offer?.file?.size);
 
   return (
     <section
@@ -277,8 +261,8 @@ export function OfferLetterVerification({
                 : 'mx-auto max-w-2xl text-sm sm:text-base text-slate-600 dark:text-slate-400'
             }
           >
-            Enter your official Offer Letter Reference Number to verify authenticity,
-            confirm issuing company details, and preview or download your document.
+            Enter your official Offer Letter Reference Number to verify authenticity
+            and preview your verified document.
           </p>
         </header>
 
@@ -311,7 +295,7 @@ export function OfferLetterVerification({
                   setReferenceInput(e.target.value.toUpperCase());
                   if (error) setError(null);
                 }}
-                placeholder="Enter Reference Number (e.g., OFF-2026-CZY9LD)"
+                placeholder="Enter your Offer Letter Reference Number"
                 autoComplete="off"
                 spellCheck={false}
                 className={
@@ -499,123 +483,22 @@ export function OfferLetterVerification({
               </div>
             </div>
 
-            {/* Company & Record Metadata */}
-            <div
-              className={
-                isVetro
-                  ? 'grid grid-cols-1 md:grid-cols-2 gap-6 px-6 py-6 border-b border-[#30251F]/10'
-                  : 'grid grid-cols-1 md:grid-cols-2 gap-6 px-6 py-6 border-b border-slate-200 dark:border-slate-800'
-              }
-            >
-              <div className="space-y-3">
-                <p className={isVetro ? 'text-xs font-semibold uppercase tracking-wider text-[#777B62]' : 'text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400'}>
-                  Issuing Organization
-                </p>
-                <div className="flex items-start gap-3">
-                  <div
-                    className={
-                      isVetro
-                        ? 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E8DFD3]/70 text-[#30251F]'
-                        : 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400'
-                    }
-                  >
-                    <Building2 className="h-4 w-4" aria-hidden="true" />
-                  </div>
-                  <div className="space-y-1.5 text-sm">
-                    <p className={isVetro ? 'font-semibold text-[#30251F]' : 'font-semibold text-slate-900 dark:text-white'}>
-                      {offer.company?.name || 'Issuing Company'}
-                    </p>
-                    {offer.company?.email && (
-                      <p className={isVetro ? 'flex items-center gap-2 text-[#6A5D54]' : 'flex items-center gap-2 text-slate-600 dark:text-slate-400'}>
-                        <Mail className="h-3.5 w-3.5 opacity-65" aria-hidden="true" />
-                        <a
-                          href={`mailto:${offer.company.email}`}
-                          className={isVetro ? 'hover:text-[#30251F] transition-colors' : 'hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors'}
-                        >
-                          {offer.company.email}
-                        </a>
-                      </p>
-                    )}
-                    {offer.company?.phone && (
-                      <p className={isVetro ? 'flex items-center gap-2 text-[#6A5D54]' : 'flex items-center gap-2 text-slate-600 dark:text-slate-400'}>
-                        <Phone className="h-3.5 w-3.5 opacity-65" aria-hidden="true" />
-                        <a
-                          href={`tel:${offer.company.phone}`}
-                          className={isVetro ? 'hover:text-[#30251F] transition-colors' : 'hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors'}
-                        >
-                          {offer.company.phone}
-                        </a>
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                <p className={isVetro ? 'text-xs font-semibold uppercase tracking-wider text-[#777B62]' : 'text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400'}>
-                  Document Details
-                </p>
-                <div
-                  className={
-                    isVetro
-                      ? 'rounded-xl bg-[#F7F4EE]/75 p-3.5 ring-1 ring-[#30251F]/10 space-y-1.5 text-sm'
-                      : 'rounded-xl bg-slate-50 dark:bg-slate-950/60 p-3.5 ring-1 ring-slate-200/80 dark:ring-slate-800 space-y-1.5 text-sm'
-                  }
-                >
-                  <div className={isVetro ? 'flex items-center gap-2 font-medium text-[#30251F]' : 'flex items-center gap-2 font-medium text-slate-900 dark:text-slate-100'}>
-                    {fileKind === 'image' ? (
-                      <ImageIcon className={isVetro ? 'h-4 w-4 text-[#777B62] shrink-0' : 'h-4 w-4 text-indigo-600 dark:text-indigo-400 shrink-0'} />
-                    ) : (
-                      <FileText className={isVetro ? 'h-4 w-4 text-[#777B62] shrink-0' : 'h-4 w-4 text-indigo-600 dark:text-indigo-400 shrink-0'} />
-                    )}
-                    <span className="truncate">
-                      {offer.file?.originalName || 'Official_Offer_Document'}
-                    </span>
-                  </div>
-                  <div className={isVetro ? 'flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#6A5D54]' : 'flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400'}>
-                    {offer.file?.format && (
-                      <span className="uppercase font-medium">{offer.file.format}</span>
-                    )}
-                    {formattedSize && <span>{formattedSize}</span>}
-                    {offer.notes && <span>• {offer.notes}</span>}
-                  </div>
-                </div>
-              </div>
-            </div>
-
             {/* Document Viewer Section */}
             <div className="p-6 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
                 <h4 className={isVetro ? 'text-xs font-semibold uppercase tracking-wider text-[#30251F]' : 'text-sm font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300'}>
                   Document Preview
                 </h4>
-
-                {offer.file?.url && (
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <a
-                      href={offer.file.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className={
-                        isVetro
-                          ? 'inline-flex items-center gap-2 rounded-xl bg-[#30251F] px-4 py-2 text-xs sm:text-sm font-semibold text-[#F7F4EE] shadow-xs hover:bg-[#777B62] transition-colors'
-                          : 'inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs hover:bg-indigo-500 transition-colors'
-                      }
-                    >
-                      <Download className="h-4 w-4" aria-hidden="true" />
-                      <span>
-                        {fileKind === 'pdf' ? 'Open / Download PDF' : 'Open / Download Document'}
-                      </span>
-                      <ExternalLink className="h-3.5 w-3.5 opacity-80" aria-hidden="true" />
-                    </a>
-                  </div>
-                )}
               </div>
 
               {offer.file?.url ? (
                 fileKind === 'pdf' ? (
                   <iframe
-                    src={offer.file.url}
+                    src={
+                      offer.file.url.includes('#')
+                        ? offer.file.url
+                        : `${offer.file.url}#toolbar=0&navpanes=0`
+                    }
                     title={`Offer Letter ${offer.reference}`}
                     className="w-full h-[600px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white"
                   />
@@ -646,23 +529,6 @@ export function OfferLetterVerification({
                     <p className={isVetro ? 'text-sm font-medium text-[#30251F]' : 'text-sm font-medium text-slate-900 dark:text-slate-100'}>
                       Inline preview is unavailable for this file format.
                     </p>
-                    <p className={isVetro ? 'text-xs text-[#6A5D54] mt-1 mb-4' : 'text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4'}>
-                      Use the direct download link below to view the official document.
-                    </p>
-                    <a
-                      href={offer.file.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className={
-                        isVetro
-                          ? 'inline-flex items-center gap-2 rounded-xl bg-[#30251F] px-5 py-2.5 text-sm font-semibold text-[#F7F4EE] hover:bg-[#777B62] transition-colors'
-                          : 'inline-flex items-center gap-2 rounded-xl bg-slate-900 dark:bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 dark:hover:bg-indigo-500 transition-colors'
-                      }
-                    >
-                      <Download className="h-4 w-4" aria-hidden="true" />
-                      <span>Download Official Document</span>
-                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
                   </div>
                 )
               ) : (
